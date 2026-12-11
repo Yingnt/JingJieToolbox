@@ -50,6 +50,7 @@ public sealed class ContextMenuService
     {
         try
         {
+            CleanupStaleEntries();
             EnableShredMenu(shredEnabled);
             EnableUnlockMenu(unlockEnabled);
             // Remove a legacy desktop-background entry written by earlier builds.
@@ -59,6 +60,75 @@ public sealed class ContextMenuService
         {
             AppLogger.Warn("初始化右键菜单失败: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Shell roots that can hold one of our verbs. The desktop view merges the
+    /// background roots, so a verb may legitimately appear in several of them.
+    /// </summary>
+    private static readonly string[] OwnVerbRoots =
+    {
+        @"*\shell",
+        @"Directory\shell",
+        @"Directory\Background\shell",
+        @"DesktopBackground\shell",
+        @"Folder\shell",
+        @"AllFilesystemObjects\shell"
+    };
+
+    /// <summary>
+    /// Deletes our own menu entries when the executable they point at is gone.
+    /// A portable copy that was moved or deleted leaves such entries behind, and
+    /// the shell would keep showing a dead item forever because nothing else ever
+    /// touches those keys.
+    /// </summary>
+    public int CleanupStaleEntries()
+    {
+        var removed = 0;
+        foreach (var root in OwnVerbRoots)
+        {
+            removed += CleanupStaleUnder(Registry.CurrentUser, $@"Software\Classes\{root}");
+            try { removed += CleanupStaleUnder(Registry.ClassesRoot, root); }
+            catch (UnauthorizedAccessException) { }
+        }
+        if (removed > 0) AppLogger.Info($"已清理 {removed} 个失效的右键入口");
+        return removed;
+    }
+
+    private static int CleanupStaleUnder(RegistryKey root, string shellPath)
+    {
+        var removed = 0;
+        try
+        {
+            using var shell = root.OpenSubKey(shellPath);
+            if (shell == null) return 0;
+            foreach (var keyName in shell.GetSubKeyNames())
+            {
+                if (!keyName.StartsWith("JingJie", StringComparison.OrdinalIgnoreCase)) continue;
+                using var key = shell.OpenSubKey(keyName);
+                if (key == null) continue;
+                using var commandKey = key.OpenSubKey("command");
+                var command = commandKey?.GetValue("")?.ToString();
+                // No command means the entry is a container written by something
+                // else; only judge entries we can actually verify.
+                if (string.IsNullOrWhiteSpace(command)) continue;
+                if (File.Exists(ExtractExecutablePath(command) ?? "")) continue;
+
+                try
+                {
+                    using var writable = root.OpenSubKey(shellPath, writable: true);
+                    writable?.DeleteSubKeyTree(keyName, throwOnMissingSubKey: false);
+                    removed++;
+                    AppLogger.Info($"清理失效右键入口: {shellPath}\\{keyName}");
+                }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Warn($"检查失效右键入口失败 {shellPath}: {ex.Message}");
+        }
+        return removed;
     }
 
     public void EnableShredMenu(bool enabled)

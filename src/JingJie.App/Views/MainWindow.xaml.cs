@@ -64,8 +64,26 @@ public partial class MainWindow : Window
         _protectItem.Click += (_, _) => ToggleProtection();
         menu.Items.Add(_protectItem);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        menu.Items.Add("移除右键入口", null, (_, _) => RemoveContextMenuEntries());
         menu.Items.Add("退出", null, (_, _) => ExitApplication());
         _tray.ContextMenuStrip = menu;
+    }
+
+    /// <summary>
+    /// One-click cleanup for portable users: drop the shell entries and the
+    /// autostart value before the folder is moved or deleted.
+    /// </summary>
+    private void RemoveContextMenuEntries()
+    {
+        if (DataContext is not ViewModels.MainViewModel vm) return;
+        vm.ShredMenuEnabled = false;
+        vm.UnlockMenuEnabled = false;
+        var stale = new Core.Services.ContextMenuService().CleanupStaleEntries();
+        UpdateTrayState();
+        MessageBox.Show(this, stale > 0
+                ? "右键入口已移除，并清理了 " + stale + " 个失效项。"
+                : "右键入口已移除。",
+            "净界工具箱", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ToggleProtection()
