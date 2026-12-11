@@ -1,0 +1,612 @@
+<Window x:Class="JingJie.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:JingJie.App.Converters"
+        xmlns:vm="clr-namespace:JingJie.App.ViewModels"
+        Title="净界工具箱" Width="1180" Height="760" MinWidth="1000" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None"
+        Background="{DynamicResource BgBrush}" Opacity="0">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <conv:StringEqualsToVisibilityConverter x:Key="PageVisible"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibility"/>
+        <conv:ContextMenuIconConverter x:Key="ContextMenuIcon"/>
+        <conv:SubtractDoubleConverter x:Key="Subtract"/>
+        <Style x:Key="SideIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="78"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Margin="20,0,0,0" Height="46" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="42"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Image Width="42" Height="42" Stretch="Uniform" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Source="pack://application:,,,/Assets/logo.png"/>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="净界工具箱" FontSize="15" FontWeight="SemiBold" LineHeight="22"
+                                   Foreground="{DynamicResource SidebarTextBrush}"/>
+                        <TextBlock Text="系统清理与防护" FontSize="11" LineHeight="16"
+                                   Foreground="{DynamicResource SidebarMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Margin="12,8,12,0">
+                    <TextBlock Text="防护" Style="{StaticResource Caption}" Margin="12,0,0,7"/>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Popup" Margin="0,0,0,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="弹窗拦截" VerticalAlignment="Center"/>
+                            <Border Background="{DynamicResource AccentBrush}" CornerRadius="8" Padding="6,1" Margin="8,0,0,0"
+                                    Visibility="{Binding PopupEnabled, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="运行中" FontSize="10" Foreground="#06202A"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="PopupRules" Margin="0,0,0,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71C;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="拦截规则" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="文件工具" Style="{StaticResource Caption}" Margin="12,16,0,7"/>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Shred" Margin="0,0,0,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74D;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="文件粉碎" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Unlock" Margin="0,0,0,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE785;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="解除占用" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="ContextMenu" Margin="0,0,0,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A7;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="右键管理" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="应用" Style="{StaticResource Caption}" Margin="12,16,0,7"/>
+                    <Button Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Settings">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource SideIcon}"/>
+                            <TextBlock Text="设置" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <Border Grid.Row="2" Margin="12,0,12,14" Background="{DynamicResource SidebarCardBrush}" CornerRadius="12" Padding="13">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="{Binding PopupEnabled, Converter={StaticResource BoolToBrush}}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="11" Margin="7,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="WinEvent 实时防护 · 低占用" FontSize="10" Foreground="{DynamicResource SidebarMutedBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource WindowBarBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <TextBlock Text="{Binding CurrentPage, Converter={x:Static vm:PageTitleConverter.Instance}}" Margin="20,0,0,0" VerticalAlignment="Center"
+                               FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Width="46" Height="46" Background="Transparent" BorderThickness="0" Click="Minimize_Click" ToolTip="最小化"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                            <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                        <Button Width="46" Height="46" Background="Transparent" BorderThickness="0" Click="Maximize_Click" ToolTip="最大化"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                            <TextBlock Text="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                        <Button Width="46" Height="46" Background="Transparent" BorderThickness="0" Click="Close_Click" ToolTip="关闭到托盘"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                            <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="28,22,28,28" AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=Popup}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="弹窗拦截" Style="{StaticResource H1}"/>
+                                    <TextBlock Text="实时识别并关闭广告弹窗，不影响正常窗口。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PopupEnabled}" Content="实时防护"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,22,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="今日拦截" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="{Binding BlockedToday}" FontSize="38" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                        <TextBlock Text="个弹窗已自动关闭" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="智能识别" Style="{StaticResource Caption}"/>
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PopupSmart}" Content="识别推广类浮窗" Margin="0,12,0,0"/>
+                                        <TextBlock Text="默认排除浏览器窗口，避免误拦截网页。" Style="{StaticResource Muted}" Margin="0,9,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="独立选取拦截" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="点击后直接选中屏幕上的弹窗，自动生成精确拦截规则。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="选取弹窗" VerticalAlignment="Center"
+                                            Command="{Binding PickWindowCommand}"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0"
+                                    Visibility="{Binding HasPendingPick, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="确认拦截条件" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="勾选要作为匹配条件的项目，至少选一项；取消不会改动已有规则。" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="程序名" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding PendingPick.ProcessName}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="窗口标题" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding PendingPick.Title}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="窗口类名" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding PendingPick.ClassName}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <CheckBox Content="按程序名匹配" IsChecked="{Binding PickUseProcess}" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                                        <CheckBox Content="按窗口标题匹配" IsChecked="{Binding PickUseTitle}" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                                        <CheckBox Content="按窗口类名匹配" IsChecked="{Binding PickUseClass}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="规则名称" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="2" Text="{Binding PickRuleName, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0">
+                                            <Button Content="取消" Command="{Binding CancelPickedRuleCommand}" Margin="0,0,8,0"/>
+                                            <Button Content="添加拦截规则" Style="{StaticResource PrimaryButton}" Command="{Binding AddPickedRuleCommand}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="最近拦截" Style="{StaticResource H2}" Margin="0,24,0,10"/>
+                            <Border Style="{StaticResource Card}" Padding="6"><StackPanel><ListBox ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}" MaxHeight="230">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="12,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource IconTileBrush}">
+                                                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="540"/>
+                                                    <TextBlock Text="{Binding ProcessName}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Time, StringFormat=HH:mm}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,8,10,8">
+                                    <Button Content="按记录建规则" Command="{Binding AddRuleFromRecordCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="放行所选程序" Command="{Binding AllowProcessCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="移出放行" Command="{Binding RemoveAllowProcessCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="清空记录" Command="{Binding ClearRecordsCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="暂无拦截记录" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,24" Visibility="{Binding Records.Count, Converter={x:Static vm:ZeroToVisibilityConverter.Instance}}"/></StackPanel></Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=PopupRules}">
+                        <StackPanel>
+                            <TextBlock Text="拦截规则" Style="{StaticResource H1}"/>
+                            <TextBlock Text="用程序名、窗口标题或窗口类名精确定位弹窗。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+
+                            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="新建规则" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="规则名称" Style="{StaticResource Caption}" Margin="0,0,0,5"/>
+                                            <TextBox Text="{Binding NewRuleName, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如：某播放器推广弹窗"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="程序名" Style="{StaticResource Caption}" Margin="0,0,0,5"/>
+                                            <TextBox Text="{Binding NewRuleProcess, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如：xxx.exe"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="标题包含" Style="{StaticResource Caption}" Margin="0,0,0,5"/>
+                                            <TextBox Text="{Binding NewRuleTitle, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如：限时活动"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="窗口类名（可选）" Style="{StaticResource Caption}" Margin="0,0,0,5"/>
+                                            <TextBox Text="{Binding NewRuleClass, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如：Chrome_WidgetWin_1"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <CheckBox Content="标题完全匹配" IsChecked="{Binding NewRuleExact}" VerticalAlignment="Center"/>
+                                        <Button Content="添加规则" Style="{StaticResource PrimaryButton}" Command="{Binding AddRuleCommand}" Margin="16,0,0,0"/>
+                                        <Button Content="从屏幕选取" Command="{Binding PickWindowCommand}" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="已有规则" Style="{StaticResource H2}" Margin="0,22,0,10"/>
+                            <Border Style="{StaticResource Card}" Padding="6">
+                                <StackPanel><ListBox ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" MaxHeight="260">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="12,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Width="8" Height="8" Fill="{Binding Enabled, Converter={StaticResource BoolToBrush}}" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13"/>
+                                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Enabled, Converter={x:Static vm:EnabledTextConverter.Instance}}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,8,10,8">
+                                    <Button Content="编辑" Command="{Binding EditRuleCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="启用 / 停用" Command="{Binding ToggleRuleCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="删除" Style="{StaticResource DangerButton}" Command="{Binding DeleteRuleCommand}"/>
+                                </StackPanel>
+                            </StackPanel></Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=Shred}">
+                        <StackPanel>
+                            <TextBlock Text="文件粉碎" Style="{StaticResource H1}"/>
+                            <TextBlock Text="先解除占用，再用随机数据覆写并删除文件。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+
+                            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="选择目标" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding ShredPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="可填写文件或文件夹路径，多个路径用分号分隔"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                                            <Button Content="浏览文件" Command="{Binding BrowseShredCommand}"/>
+                                            <Button Content="浏览文件夹" Command="{Binding BrowseShredFolderCommand}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding ShredTargetSummary}" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="也可以把文件或文件夹拖入此窗口。" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <CheckBox Content="粉碎前自动解除占用" IsChecked="{Binding AutoUnlock}" Margin="0,14,0,0"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <TextBlock Text="覆写遍数" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        <ComboBox ItemsSource="{Binding ShredPassOptions}" SelectedItem="{Binding ShredPasses}" Width="76" Margin="10,0,0,0"/>
+                                        <TextBlock Text="默认 1 遍，速度优先；3/7 遍用于更强的覆写需求。" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ShredStage}" Style="{StaticResource H2}"/>
+                                            <TextBlock Text="{Binding ShredDetail}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                        <Button Content="开始粉碎" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                Command="{Binding ShredCommand}" Padding="22,10"/>
+                                    </Grid>
+                                    <ProgressBar Value="{Binding ShredProgress}" Margin="0,16,0,0" Height="9"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding ShredProgress, StringFormat={}{0:0}%}" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="覆写后原文件不可恢复" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource WarningCardBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,16,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource WarningBrush}" FontSize="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                                    <TextBlock Text="SSD 开启 TRIM 后，软件覆写无法保证物理闪存单元被擦除；请仅用于确认不再需要的文件。"
+                                               Foreground="{DynamicResource WarningTextBrush}" FontSize="12" MaxWidth="760"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=Unlock}">
+                        <StackPanel>
+                            <TextBlock Text="解除占用" Style="{StaticResource H1}"/>
+                            <TextBlock Text="使用 Windows Restart Manager 查询并关闭占用文件的程序。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,14,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource AccentBrush}" FontSize="15" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                                    <TextBlock Text="适合“文件正被其他程序使用”的场景。系统进程不会被结束；结束普通程序前会先请求正常关闭。" Style="{StaticResource Muted}" MaxWidth="780"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="目标文件" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding UnlockPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="文件或文件夹路径"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                                            <Button Content="浏览文件" Command="{Binding BrowseUnlockCommand}"/>
+                                            <Button Content="浏览文件夹" Command="{Binding BrowseUnlockFolderCommand}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <Button Content="查询占用" Style="{StaticResource PrimaryButton}" Command="{Binding UnlockCommand}" MinWidth="104"/>
+                                        <TextBlock Text="{Binding UnlockSummary}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="占用程序" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                                    <ListBox ItemsSource="{Binding LockingProcesses}" MaxHeight="280">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="12,9">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="13"/>
+                                                        <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding DetailText}" Style="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" Background="{DynamicResource IconTileBrush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TypeText}" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Button Content="结束全部普通占用进程" Style="{StaticResource DangerButton}" HorizontalAlignment="Right" Margin="0,12,0,0"
+                                            Click="UnlockSelected_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=ContextMenu}">
+                        <StackPanel>
+                            <TextBlock Text="右键管理" Style="{StaticResource H1}"/>
+                            <TextBlock Text="按火绒式开关管理文件、文件夹与桌面右键菜单；禁用仅隐藏，不破坏原项目。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+
+                            <Grid Margin="0,18,0,0">
+                                <TextBlock Text="管理范围" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton Style="{StaticResource SegmentButton}" GroupName="ContextScene" Content="{Binding MergedSceneText}"
+                                                 IsChecked="{Binding IsMergedSceneSelected}" Margin="0,0,7,0"/>
+                                    <RadioButton Style="{StaticResource SegmentButton}" GroupName="ContextScene" Content="{Binding DesktopSceneText}"
+                                                 IsChecked="{Binding IsDesktopSceneSelected}" Margin="0,0,10,0"/>
+                                    <Button Content="刷新列表" Command="{Binding RefreshContextCommand}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Style="{StaticResource Card}" Margin="0,10,0,0" Padding="6">
+                                <StackPanel>
+                                    <ListBox ItemsSource="{Binding ContextItems}" SelectedItem="{Binding SelectedContextItem}"
+                                             Height="{Binding ViewportHeight, ElementName=PageScroll, Converter={StaticResource Subtract}, ConverterParameter=250}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="12,9">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource IconTileBrush}">
+                                                        <Grid>
+                                                            <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
+                                                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <Image Width="21" Height="21" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Source="{Binding Converter={StaticResource ContextMenuIcon}}"/>
+                                                        </Grid>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="13"/>
+                                                        <TextBlock Text="{Binding KindText}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Background="{DynamicResource IconTileBrush}" CornerRadius="6" Padding="7,2" Margin="0,0,9,0"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SourceText}" FontSize="10" Foreground="{DynamicResource MutedBrush}"
+                                                                       VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsVisible, Mode=OneWay}"
+                                                                  VerticalAlignment="Center"
+                                                                  Command="{Binding DataContext.ToggleContextItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}" Focusable="False"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Grid Margin="12,8,12,8">
+                                        <TextBlock Text="点击开关直接切换该项；禁用只隐藏，不删除原菜单。" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding ContextSummary}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisible}, ConverterParameter=Settings}">
+                        <StackPanel>
+                            <TextBlock Text="设置" Style="{StaticResource H1}"/>
+                            <TextBlock Text="启动、托盘与外观偏好。" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+
+                            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="启动与后台" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" Content="开机自动启动（后台运行）" Margin="0,0,0,10"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartMinimized}" Content="启动时最小化到托盘" Margin="0,0,0,10"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CloseToTray}" Content="关闭窗口时最小化到托盘" Margin="0,0,0,10"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Notifications}" Content="拦截时显示状态提示"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="右键菜单" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="在文件与文件夹右键菜单中显示“净界粉碎”和“净界解除占用”。" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                                        <TextBlock Text="关闭后只移除本程序的入口，不影响其他右键项。" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="净界粉碎" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding ShredMenuEnabled, Mode=TwoWay}"
+                                                  Margin="12,0,0,0"/>
+                                        <TextBlock Grid.Row="1" Text="净界解除占用" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,10,0,0"/>
+                                        <CheckBox Grid.Row="1" Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding UnlockMenuEnabled, Mode=TwoWay}"
+                                                  Margin="12,10,0,0"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="外观" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="深色为默认，切换后立即生效。" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    <Button Content="切换深色 / 浅色" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding ToggleThemeCommand}"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="关于" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="净界工具箱 1.0.0" FontSize="13"/>
+                                    <TextBlock Text="本地运行，不上传任何文件或使用记录。" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                                    <TextBlock Text="{Binding DataDirectoryText, StringFormat=数据目录：{0}}" Style="{StaticResource Caption}" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
+
+
+
+
+
+
+
+
+
+
+
+
