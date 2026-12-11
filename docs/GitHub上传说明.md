@@ -2,10 +2,10 @@
 
 ## 先注意：哪些文件不能上传
 
-当前工作区里有三类内容不应进入源码仓库：
+当前工作区里以下内容不应进入源码仓库：
 
-1. `火绒6.0独立工具带火绒剑BY ittel.cn\`  
-   这是第三方工具参考目录，包含第三方 exe、驱动和数据库，不适合再分发。
+1. 第三方工具参考目录（火绒小工具等）  
+   含第三方 exe、驱动与数据库，不适合再分发。
 2. `research\`  
    里面是第三方开源项目参考代码，有自己的许可证；除非单独遵守对应许可证，否则不要一起提交。
 3. `dist\`、`绿色版\`、`bin\`、`obj\`、`data\`  
@@ -33,7 +33,7 @@
    - `使用说明.txt`
    - `.gitignore`
    - `.gitattributes`
-6. 不要拖入火绒参考目录、research、dist、bin、obj、data。
+6. 不要拖入第三方工具参考目录、research、dist、bin、obj、data。
 7. 提交后，进入 `Releases -> Draft a new release`，标签填 `v1.0.0`，上传：
    - `dist\JingJieToolbox-Portable-1.0.0.zip`
    - `dist\JingJieToolbox-Setup-1.0.0.exe`
@@ -48,11 +48,9 @@
 https://github.com/你的用户名/JingJieToolbox.git
 ```
 
-然后在本机打开 PowerShell：
+然后在本机打开 PowerShell，进入项目根目录（含 `JingJie.sln` 的那一层）：
 
 ```powershell
-cd 'E:\AI工作区\Pi\应用开发'
-
 git init -b main
 git config user.name "你的 GitHub 用户名"
 git config user.email "你的 GitHub 邮箱"
@@ -63,7 +61,7 @@ git status
 
 推之前先检查 `git status` 的输出，确认里面没有出现：
 
-- `火绒6.0独立工具带火绒剑BY ittel.cn`
+- 火绒等第三方工具参考目录
 - `research`
 - `dist`
 - `bin`
@@ -94,17 +92,7 @@ GitHub 现在不接受直接使用账号密码推送代码。推荐任选一种�
 2. 安装 Git Credential Manager；第一次 `git push` 时浏览器会弹出 GitHub 登录页。
 3. 使用 Personal Access Token（PAT）作为 HTTPS 密码。不要把 Token 明文写进远程地址、README 或脚本。
 
-本机当前可用的 Git 是 Codex 内置版本：
-
-```text
-C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd\git.exe
-```
-
-它不是 `E:\software\tool\git` 下的独立工具。以后如果要长期使用 GitHub，建议按你的工具目录规范安装 Git for Windows 到：
-
-```text
-E:\software\tool\git\
-```
+需要 Git for Windows 2.30 以上版本，`git --version` 能正常输出版本号即可。
 
 ## 安装包放哪里
 

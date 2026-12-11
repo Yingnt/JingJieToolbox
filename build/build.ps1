@@ -4,8 +4,13 @@
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$dotnet = 'E:\software\tool\dotnet\dotnet.exe'
-$iscc = 'E:\software\tool\innosetup\ISCC.exe'
+
+# Tools are resolved from PATH. Override with environment variables if needed:
+#   $env:JINGJIE_DOTNET = 'C:\path\to\dotnet.exe'
+#   $env:JINGJIE_ISCC   = 'C:\path\to\ISCC.exe'
+$dotnet = if ($env:JINGJIE_DOTNET) { $env:JINGJIE_DOTNET } else { 'dotnet' }
+$iscc = if ($env:JINGJIE_ISCC) { $env:JINGJIE_ISCC } else { 'iscc' }
+if (-not (Get-Command $dotnet -ErrorAction SilentlyContinue)) { throw "找不到 dotnet，请安装 .NET 8 SDK" }
 $publish = Join-Path $root 'dist\portable-publish'
 $portableDir = Join-Path $root 'dist\绿色版'
 $installerDir = Join-Path $root 'dist'

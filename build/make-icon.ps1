@@ -96,7 +96,8 @@ function New-LogoBitmap([int]$size) {
     return $bmp
 }
 
-$outDir = 'E:\AI工作区\codex\应用开发\src\JingJie.App\Assets'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$outDir = Join-Path $projectRoot 'src\JingJie.App\Assets'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 $big = New-LogoBitmap 512

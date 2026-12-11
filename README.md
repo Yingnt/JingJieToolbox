@@ -38,10 +38,12 @@
 ### 右键管理
 
 - 在文件、文件夹右键菜单中加入“净界粉碎”和“净界解除占用”。
-- 右键管理页按“文件 / 文件夹 / 桌面”分类，显示可管理项数量。
+- 右键管理页按“文件和文件夹 / 桌面”分类，显示可管理项数量。
+- 文件与文件夹的同名菜单项合并显示，一个开关同时作用于两处注册。
 - 每一项可直接开关；开关状态即时写入注册表。
-- 顶部有“净界快捷入口”总开关。
+- 设置页可分别开关“净界粉碎”和“净界解除占用”两个快捷入口。
 - 关闭只隐藏，不删除用户原有菜单项；可恢复。
+- 列表中的名称优先取系统本地化字符串，其次用内置词典翻译，图标取自注册表登记的实际图标来源。
 
 ## 运行方式
 
@@ -81,28 +83,28 @@ JingJieToolbox.exe --cleanup
 
 ## 开发与构建
 
-开发目录：`E:\AI工作区\codex\应用开发`
-
-工具目录：`E:\software\tool`
-
 ```powershell
-$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
-$env:DOTNET_NOLOGO='1'
+# 需要 .NET 8 SDK
+dotnet build 'JingJie.sln' -c Debug -v:minimal
 
-& 'E:\software\tool\dotnet\dotnet.exe' build 'JingJie.sln' -c Debug -v:minimal
+dotnet run --project 'tests\JingJie.Tests\JingJie.Tests.csproj' -c Release
 
-& 'E:\software\tool\dotnet\dotnet.exe' run --project 'tests\JingJie.Tests\JingJie.Tests.csproj' -c Release
-
-& 'E:\software\tool\dotnet\dotnet.exe' publish 'src\JingJie.App\JingJie.App.csproj' `
+dotnet publish 'src\JingJie.App\JingJie.App.csproj' `
   -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:PublishReadyToRun=false -p:DebugType=None -p:DebugSymbols=false `
   -o 'dist\portable-publish'
-
-& 'E:\software\tool\innosetup\ISCC.exe' 'installer\JingJieToolbox.iss'
 ```
+
+安装包需要 Inno Setup 6，把 `ISCC.exe` 加入 PATH 后执行：
+
+```powershell
+iscc 'installer\JingJieToolbox.iss'
+```
+
+也可以直接跑 `build\build.ps1`，它会依次执行测试、发布、组装绿色版并编译安装包。
 
 产物：
 
@@ -112,7 +114,7 @@ $env:DOTNET_NOLOGO='1'
 
 ## 参考
 
-右键管理交互参考 `research\ContextMenuManager`（GPLv3），文件粉碎与占用检测参考 `research\shredder`（MIT）。仅作行为与架构参考，当前实现为独立代码，不复制第三方源码与图标资源。
+右键管理的交互与注册表处理方式参考 [ContextMenuManager](https://github.com/BluePointLilac/ContextMenuManager)（GPLv3）；文件粉碎与占用检测的思路参考同类开源粉碎工具（MIT）。仅作行为与架构参考，当前实现为独立代码，不复制第三方源码与图标资源，本仓库也不包含这些项目的代码。
 
 ## 许可
 
