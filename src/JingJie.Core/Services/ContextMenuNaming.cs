@@ -70,6 +70,12 @@ internal static class ContextMenuNaming
         ["Extract Here"] = "解压到当前位置",
         ["Extract to"] = "解压到文件夹",
         ["Open in Windows Terminal"] = "在 Windows 终端中打开",
+        ["Open Git GUI here"] = "在此处打开 Git GUI",
+        ["Open Git Bash here"] = "在此处打开 Git Bash",
+        ["Git GUI Here"] = "在此处打开 Git GUI",
+        ["Git Bash Here"] = "在此处打开 Git Bash",
+        ["Library Location"] = "包含到库中",
+        ["Include in library"] = "包含到库中",
         ["Open in Terminal"] = "在终端中打开",
         ["Terminal"] = "终端",
         ["Pin to taskbar"] = "固定到任务栏",
@@ -172,6 +178,13 @@ internal static class ContextMenuNaming
         var tab = text.IndexOf('\t');
         if (tab > 0) text = text[..tab];
         text = AcceleratorTail.Replace(text, "");
+        // "Open Git Ba&sh here" is rendered without the ampersand by the shell;
+        // "&&" is the escaped literal ampersand and must survive.
+        if (text.Contains('&'))
+        {
+            const string placeholder = "\u0001";
+            text = text.Replace("&&", placeholder).Replace("&", "").Replace(placeholder, "&");
+        }
         text = ExtraWhitespace.Replace(text, " ").Trim();
         if (text.EndsWith("...", StringComparison.Ordinal)) text = text[..^3].TrimEnd();
         if (text.EndsWith("。", StringComparison.Ordinal) || text.EndsWith(".", StringComparison.Ordinal))

@@ -140,6 +140,9 @@ public partial class PopupPickerWindow : Window
         _picker.Dispose();
         _overlay?.Close();
         _overlay = null;
+        // Closed by Alt+F4 or any path that skips Close_Click: the owner was hidden
+        // for picking and would otherwise stay invisible behind a tray icon.
+        if (_owner != null && _ownerWasVisible && !_owner.IsVisible) _owner.Show();
         base.OnClosed(e);
     }
 

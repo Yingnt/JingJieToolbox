@@ -10,6 +10,7 @@ namespace JingJie.App.Views;
 public partial class MainWindow : Window
 {
     private System.Windows.Forms.NotifyIcon? _tray;
+    private System.Drawing.Icon? _trayIcon;
     private bool _reallyClosing;
     private System.Windows.Forms.ToolStripMenuItem? _protectItem;
 
@@ -48,10 +49,11 @@ public partial class MainWindow : Window
     private void InitializeTray()
     {
         var enabled = (DataContext as ViewModels.MainViewModel)?.PopupEnabled == true;
+        _trayIcon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         _tray = new System.Windows.Forms.NotifyIcon
         {
             Text = enabled ? "净界工具箱 · 弹窗防护运行中" : "净界工具箱 · 弹窗防护已暂停",
-            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Icon = _trayIcon,
             Visible = true
         };
         _tray.DoubleClick += (_, _) => RestoreWindow();
@@ -117,6 +119,8 @@ public partial class MainWindow : Window
         if (DataContext is ViewModels.MainViewModel vm) vm.Shutdown();
         _tray?.Dispose();
         _tray = null;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
         System.Windows.Application.Current.Shutdown();
     }
 
@@ -132,6 +136,8 @@ public partial class MainWindow : Window
         if (DataContext is ViewModels.MainViewModel vm2) vm2.Shutdown();
         _tray?.Dispose();
         _tray = null;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
         System.Windows.Application.Current.Shutdown();
     }
 

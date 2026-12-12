@@ -18,7 +18,7 @@ public sealed class PopupProtectionService : IDisposable
     private static readonly HashSet<string> BrowserProcesses = new(StringComparer.OrdinalIgnoreCase)
     {
         "chrome.exe", "msedge.exe", "firefox.exe", "iexplore.exe", "opera.exe", "msedgewebview2.exe", "vivaldi.exe", "brave.exe",
-        "brave.exe", "360se.exe", "360chrome.exe", "qqbrowser.exe", "sogouexplorer.exe"
+        "360se.exe", "360chrome.exe", "qqbrowser.exe", "sogouexplorer.exe"
     };
 
     private readonly SettingsService _settings;

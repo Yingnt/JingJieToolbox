@@ -588,6 +588,17 @@ public sealed class ContextMenuService
         {
             var known = ContextMenuNaming.KnownHandlerName(guid);
             if (known != null) return known;
+        }
+
+        // A registry key name that the dictionary knows beats a generic module
+        // description such as "Windows Shell 公用 DLL".
+        var fromKeyName = ContextMenuNaming.Translate(fallbackKeyName);
+        if (ContextMenuNaming.ContainsCjk(fromKeyName) &&
+            !string.Equals(fromKeyName, fallbackKeyName, StringComparison.Ordinal))
+            return fromKeyName;
+
+        if (guid != Guid.Empty)
+        {
             try
             {
                 using var key = OpenClsidKey(guid);
@@ -661,15 +672,22 @@ public sealed class ContextMenuService
         return File.Exists(text) ? text : null;
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> DescriptionCache =
+        new(StringComparer.OrdinalIgnoreCase);
+
     private static string GetFileDescription(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return "";
+        if (DescriptionCache.TryGetValue(path, out var cached)) return cached;
+        var description = "";
         try
         {
-            if (!File.Exists(path)) return "";
-            return System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription ?? "";
+            if (File.Exists(path))
+                description = System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription ?? "";
         }
-        catch { return ""; }
+        catch { }
+        DescriptionCache.TryAdd(path, description);
+        return description;
     }
 
     private static (string? Path, int Index) ResolveVerbIcon(RegistryKey key, RegistryKey? commandKey, string keyName)

@@ -26,6 +26,30 @@ public sealed class AutoStartService
         else
             key.DeleteValue(ValueName, false);
     }
+
+    /// <summary>
+    /// Rewrites the Run value when it points somewhere else. Without this an entry
+    /// created by the installer (or by an older copy) keeps a dead path and Windows
+    /// shows a "file not found" error at every sign-in.
+    /// </summary>
+    public bool EnsurePathUpToDate()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            if (key?.GetValue(ValueName) is not string current) return false;
+            var expected = $"\"{AppPaths.ExecutablePath}\" --background";
+            if (string.Equals(current.Trim(), expected, StringComparison.OrdinalIgnoreCase)) return false;
+            key.SetValue(ValueName, expected);
+            AppLogger.Info("开机启动项路径已修正");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Warn("修正开机启动项失败: " + ex.Message);
+            return false;
+        }
+    }
 }
 
 public sealed class ElevatedHelper

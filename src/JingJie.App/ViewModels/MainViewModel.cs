@@ -92,6 +92,7 @@ public sealed class MainViewModel : ViewModelBase
 
         _popup.ApplySettings();
         _contextMenu.EnsureIntegration(_settings.Current.ShredContextMenuEnabled, _settings.Current.UnlockContextMenuEnabled);
+        _autoStart.EnsurePathUpToDate();
         RefreshContextMenu();
         StatusText = _popup.IsRunning ? "防护运行中" : "防护未开启";
         if (!File.Exists(AppPaths.SettingsFile)) _ = _settings.SaveAsync();
@@ -902,7 +903,8 @@ public sealed class MainViewModel : ViewModelBase
             ContextItems.Clear();
             foreach (var item in items) ContextItems.Add(item);
             OnPropertyChanged(nameof(ContextSummary));
-            StatusText = $"已加载 {ContextItems.Count} 个右键菜单项";
+            // StatusText is deliberately left alone: this runs after every toggle and
+            // would otherwise erase the "已隐藏：xxx" feedback the user just triggered.
         }
         catch (Exception ex)
         {

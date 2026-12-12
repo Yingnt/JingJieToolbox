@@ -39,17 +39,18 @@ Name: "startup"; Description: "开机自动启动（后台防护）"; GroupDescr
 Source: "..\dist\portable-publish\JingJieToolbox.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\JingJie.App\Assets\app.ico"; DestDir: "{app}\Assets"; Flags: ignoreversion
 Source: "..\src\JingJie.App\Assets\logo.png"; DestDir: "{app}\Assets"; Flags: ignoreversion
-Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
+Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\使用说明.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\使用说明"; Filename: "{app}\使用说明.txt"
 Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
+; 只保留一条启动项：下面的注册表值负责以后每次开机，这里只负责安装完成后立即启动。
 Filename: "{app}\{#MyAppExeName}"; Description: "启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\{#MyAppExeName}"; Parameters: "--background"; Tasks: startup; Flags: nowait
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "JingJieToolbox"; ValueData: """{app}\{#MyAppExeName}"" --background"; Flags: uninsdeletevalue; Tasks: startup

@@ -68,7 +68,7 @@ public sealed class RestartManagerService
             .ToList();
     }
 
-    public IReadOnlyList<string> TerminateProcesses(IEnumerable<int> pids, bool includeServices = false)
+    public IReadOnlyList<string> TerminateProcesses(IEnumerable<int> pids)
     {
         var messages = new List<string>();
         foreach (var pid in pids.Distinct())

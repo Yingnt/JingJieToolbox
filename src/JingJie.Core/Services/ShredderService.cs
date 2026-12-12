@@ -68,7 +68,10 @@ public sealed class ShredderService
             return new ShredResult { Success = false, Error = "没有可粉碎的文件" };
 
         var totalBytes = files.Sum(f => SafeLength(f));
-        long processed = 0;
+        // Bytes physically written (all passes). User-facing numbers are the
+        // single-pass equivalent, otherwise a 3-pass run reports 300% progress.
+        long written = 0;
+        long shreddedBytes = 0;
         var processedFiles = 0;
         var lastReport = 0L;
         var totalPasses = Math.Clamp(options.Passes, 1, 7);
@@ -78,7 +81,7 @@ public sealed class ShredderService
             progress?.Report(new ShredProgress
             {
                 TotalBytes = totalBytes,
-                ProcessedBytes = processed,
+                ProcessedBytes = written / totalPasses,
                 TotalFiles = files.Count,
                 ProcessedFiles = processedFiles,
                 CurrentPath = currentPath,
@@ -104,9 +107,9 @@ public sealed class ShredderService
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     Report($"覆写第 {pass}/{totalPasses} 遍", path, pass);
-                    await OverwriteFileAsync(path, length, pass, bytes =>
+                    await OverwriteFileAsync(path, length, bytes =>
                     {
-                        processed += bytes;
+                        written += bytes;
                         var now = Environment.TickCount64;
                         if (now - lastReport > 120)
                         {
@@ -128,7 +131,7 @@ public sealed class ShredderService
                     File.Delete(path);
                 }
                 processedFiles++;
-                processed += 0;
+                shreddedBytes += length;
                 Report("已粉碎", path, totalPasses);
             }
             catch (OperationCanceledException) { throw; }
@@ -153,10 +156,10 @@ public sealed class ShredderService
         }
 
         Report("完成", "", totalPasses);
-        return new ShredResult { Path = string.Join("; ", roots), Success = true, ProcessedFiles = processedFiles, ProcessedBytes = processed };
+        return new ShredResult { Path = string.Join("; ", roots), Success = true, ProcessedFiles = processedFiles, ProcessedBytes = shreddedBytes };
     }
 
-    private static async Task OverwriteFileAsync(string path, long length, int pass, Action<long> onBytes,
+    private static async Task OverwriteFileAsync(string path, long length, Action<long> onBytes,
         CancellationToken token)
     {
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.None,
@@ -169,11 +172,6 @@ public sealed class ShredderService
             token.ThrowIfCancellationRequested();
             var chunk = (int)Math.Min(buffer.Length, remaining);
             RandomNumberGenerator.Fill(buffer.AsSpan(0, chunk));
-            // The final pass leaves a recognizable marker so partially overwritten files are not silently valid.
-            if (pass == 1 && remaining <= chunk)
-            {
-                for (var i = 0; i < Math.Min(16, chunk); i++) buffer[i] = (byte)(0xA5 ^ i);
-            }
             await stream.WriteAsync(buffer.AsMemory(0, chunk), token).ConfigureAwait(false);
             remaining -= chunk;
             onBytes(chunk);
