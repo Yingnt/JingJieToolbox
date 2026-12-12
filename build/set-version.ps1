@@ -42,6 +42,14 @@ $csprojText = $csprojText.Replace("<AssemblyVersion>$oldAsm</AssemblyVersion>", 
 Save-Text $csproj $csprojText $false
 $script:changes += "src\JingJie.App\JingJie.App.csproj  FileVersion/AssemblyVersion -> $newFour"
 
+# 1b. Directory.Build.props 的 Version（影响 ProductVersion / 安装包显示版本）
+$props = Join-Path $root 'Directory.Build.props'
+$propsText = Read-Text $props
+$oldProps = [regex]::Match($propsText, '<Version>([^<]+)</Version>').Groups[1].Value
+if (-not $oldProps) { throw 'Directory.Build.props 里没找到 <Version>' }
+Save-Text $props ($propsText.Replace("<Version>$oldProps</Version>", "<Version>$Version</Version>")) $false
+$script:changes += "Directory.Build.props  Version -> $Version"
+
 # 2. 安装包版本（它同时决定 Setup 的文件名）
 $iss = Join-Path $root 'installer\JingJieToolbox.iss'
 $issText = Read-Text $iss

@@ -34,11 +34,9 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (DataContext is ViewModels.MainViewModel vm)
-        {
-            if (vm.StartMinimized && Environment.GetCommandLineArgs().Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase)))
-                Hide();
-        }
+        // Startup-hiding is decided in App.OnStartup before the window is ever
+        // shown: hiding here is too late, WPF shows the window right after
+        // Loaded and the user sees it flash on every boot.
         AnimateIn();
     }
     private void AnimateIn()

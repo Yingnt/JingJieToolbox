@@ -65,7 +65,16 @@ public partial class App : System.Windows.Application
         AppPaths.EnsureCreated();
         var window = new Views.MainWindow();
         MainWindow = window;
-        window.Show();
+
+        // Autostart passes --background. Give the window an HWND (needed by the
+        // tray, single-instance signalling and DWM calls) but never show it, so
+        // logging in does not flash a window on screen.
+        var startHidden = e.Args.Any(arg => arg.Equals("--background", StringComparison.OrdinalIgnoreCase))
+            && window.DataContext is ViewModels.MainViewModel vm0 && vm0.StartMinimized;
+        if (startHidden)
+            new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+        else
+            window.Show();
 
         if (e.Args.Any(a => a.Equals("--shred", StringComparison.OrdinalIgnoreCase)) && e.Args.Length > 1)
         {
