@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：1.0.1
+- 版本：1.0.2
 - 平台：Windows 10 / 11，x64
 - 运行时：.NET 8（绿色版与安装版均为自包含，不要求目标机另装 .NET）
 - 界面：中文，纯黑深色为默认，可切浅色
@@ -64,13 +64,13 @@ JingJieToolbox.exe --cleanup      # 清理右键入口与开机自启
 
 ### 绿色版
 
-1. 解压 `JingJieToolbox-Portable-1.0.1.zip`。
+1. 解压 `JingJieToolbox-Portable-1.0.2.zip`。
 2. 运行 `JingJieToolbox.exe`。
 3. 数据保存在程序目录下的 `data` 文件夹，可整体搬走。
 
 ### 安装版
 
-1. 运行 `JingJieToolbox-Setup-1.0.1.exe`。
+1. 运行 `JingJieToolbox-Setup-1.0.2.exe`。
 2. 按向导完成安装。默认安装位置由安装器决定，权限为默认用户级/管理员安装。
 3. 安装器可选择创建桌面快捷方式与开机启动任务。
 
@@ -124,8 +124,8 @@ iscc 'installer\JingJieToolbox.iss'
 产物：
 
 - `dist\绿色版\JingJieToolbox.exe`
-- `dist\JingJieToolbox-Portable-1.0.1.zip`
-- `dist\JingJieToolbox-Setup-1.0.1.exe`
+- `dist\JingJieToolbox-Portable-1.0.2.zip`
+- `dist\JingJieToolbox-Setup-1.0.2.exe`
 
 ## 参考
 

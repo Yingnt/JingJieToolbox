@@ -34,9 +34,9 @@
    - `.gitignore`
    - `.gitattributes`
 6. 不要拖入第三方工具参考目录、research、dist、bin、obj、data。
-7. 提交后，进入 `Releases -> Draft a new release`，标签填 `v1.0.1`，上传：
-   - `dist\JingJieToolbox-Portable-1.0.1.zip`
-   - `dist\JingJieToolbox-Setup-1.0.1.exe`
+7. 提交后，进入 `Releases -> Draft a new release`，标签填 `v1.0.2`，上传：
+   - `dist\JingJieToolbox-Portable-1.0.2.zip`
+   - `dist\JingJieToolbox-Setup-1.0.2.exe`
    - `dist\SHA256SUMS.txt`
 8. 点击 `Publish release`。
 
@@ -71,7 +71,7 @@ git status
 确认无误后：
 
 ```powershell
-git commit -m "feat: 净界工具箱 1.0.1"
+git commit -m "feat: 净界工具箱 1.0.2"
 git remote add origin https://github.com/你的用户名/JingJieToolbox.git
 git branch -M main
 git push -u origin main
@@ -101,7 +101,7 @@ GitHub 现在不接受直接使用账号密码推送代码。推荐任选一种�
 正确方式：
 
 - 源码、构建脚本、README 提交到仓库；
-- 在 GitHub 的 `Releases` 页面创建版本标签，例如 `v1.0.1`；
+- 在 GitHub 的 `Releases` 页面创建版本标签，例如 `v1.0.2`；
 - 把绿色版 zip、安装版 exe、SHA256SUMS.txt 作为 Release 附件上传。
 
 ## 许可证

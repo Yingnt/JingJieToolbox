@@ -15,8 +15,8 @@
     <AssemblyTitle>净界工具箱</AssemblyTitle>
     <Description>弹窗拦截、文件粉碎、右键管理与文件解除占用</Description>
     <Authors>JingJie</Authors>
-    <FileVersion>1.0.1.0</FileVersion>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\JingJie.Core\JingJie.Core.csproj" />
