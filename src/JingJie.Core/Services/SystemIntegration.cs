@@ -163,7 +163,7 @@ public sealed class ElevatedHelper
                     else if (request.Payload == "unlock-disable") service.EnableUnlockMenu(false);
                     else if (request.Payload?.StartsWith("items:", StringComparison.Ordinal) == true)
                     {
-                        var payloads = JsonSerializer.Deserialize<List<MenuItemPayload>>(request.Payload["items:".Length..]);
+                        var payloads = JsonDefaults.Deserialize<List<MenuItemPayload>>(request.Payload["items:".Length..]);
                         if (payloads == null || payloads.Count == 0) throw new InvalidOperationException("参数不完整");
                         foreach (var payload in payloads)
                         {

@@ -1,11 +1,11 @@
-净界工具箱 1.0.2
+净界工具箱 1.0.3
 
 一、绿色版
 解压后直接运行 JingJieToolbox.exe。
 程序目录下的 data 文件夹保存设置、日志和拦截记录。
 
 二、安装版
-运行 JingJieToolbox-Setup-1.0.2.exe，按向导完成安装。
+运行 JingJieToolbox-Setup-1.0.3.exe，按向导完成安装。
 安装器可选择桌面快捷方式与开机启动。
 
 三、右键菜单

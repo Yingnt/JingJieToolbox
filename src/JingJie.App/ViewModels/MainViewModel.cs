@@ -926,7 +926,7 @@ public sealed class MainViewModel : ViewModelBase
         catch (UnauthorizedAccessException)
         {
             var members = item.Members.Count > 0 ? item.Members : new[] { item };
-            var payload = "items:" + System.Text.Json.JsonSerializer.Serialize(
+            var payload = "items:" + JsonDefaults.Serialize(
                 members.Select(m => new { kind = (int)m.Kind, path = m.RegistryPath, guid = m.Guid }));
             var request = new ElevatedRequest
             {

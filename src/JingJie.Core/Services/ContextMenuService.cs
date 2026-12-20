@@ -398,14 +398,26 @@ public sealed class ContextMenuService
             return;
         }
 
-        // Shell extensions live in the machine-wide classes hive. The caller
-        // can retry this operation through the elevated helper.
+        // Shell extensions live in the machine-wide classes hive. When this
+        // process already has admin rights (user launched it elevated) just do
+        // it; otherwise the caller retries through the elevated helper.
+        if (ElevatedHelper.IsElevated())
+        {
+            SetShellExtensionMachine(item, visible);
+            return;
+        }
         throw new UnauthorizedAccessException("修改扩展处理程序需要管理员权限");
     }
 
     public void SetVisibleMachine(ContextMenuItemInfo item, bool visible)
     {
-        foreach (var member in MembersOf(item))
+        var members = MembersOf(item);
+        foreach (var member in members)
+        {
+            if (string.IsNullOrWhiteSpace(member.RegistryPath) || member.RegistryPath.IndexOf('\\') < 0)
+                throw new InvalidOperationException("菜单项路径为空，无法修改");
+        }
+        foreach (var member in members)
         {
             if (member.Kind == ContextMenuItemKind.Verb) SetVerbMachine(member, visible);
             else SetShellExtensionMachine(member, visible);
@@ -504,9 +516,16 @@ public sealed class ContextMenuService
     {
         var parent = Path.GetDirectoryName(item.RegistryPath)?.Replace("HKEY_CLASSES_ROOT\\", "") ?? "";
         var keyName = item.KeyName;
-        var targetParent = visible
-            ? parent.Replace("-ContextMenuHandlers", "ContextMenuHandlers", StringComparison.OrdinalIgnoreCase)
-            : parent.Replace("ContextMenuHandlers", "-ContextMenuHandlers", StringComparison.OrdinalIgnoreCase);
+        var container = Path.GetFileName(parent);
+        var targetContainer = visible ? "ContextMenuHandlers" : "-ContextMenuHandlers";
+
+        // Already in the requested container (e.g. a handler registered in both
+        // visible and hidden form): nothing to move, and doing the naive string
+        // replace would create a bogus "--ContextMenuHandlers" key.
+        if (string.Equals(container, targetContainer, StringComparison.OrdinalIgnoreCase)) return;
+
+        var parentRoot = Path.GetDirectoryName(parent) ?? "";
+        var targetParent = string.IsNullOrEmpty(parentRoot) ? targetContainer : $@"{parentRoot}\{targetContainer}";
 
         using var source = Registry.ClassesRoot.OpenSubKey(StripHkcr(item.RegistryPath));
         if (source == null) return;
@@ -514,11 +533,6 @@ public sealed class ContextMenuService
         using var target = Registry.ClassesRoot.CreateSubKey(StripHkcr($@"{targetParent}\{keyName}"), true);
         if (target == null) throw new UnauthorizedAccessException("无法写入注册表");
         target.SetValue("", value);
-
-        if (!visible)
-        {
-            // The entry may be visible in one container and absent in the other.
-        }
         Registry.ClassesRoot.DeleteSubKeyTree(StripHkcr(item.RegistryPath), false);
     }
 

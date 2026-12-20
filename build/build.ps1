@@ -41,7 +41,7 @@ Copy-Item -LiteralPath (Join-Path $root 'src\JingJie.App\Assets\logo.png') -Dest
 New-Item -ItemType File -Force -Path (Join-Path $portableDir 'portable.flag') | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $portableDir -Force
 Copy-Item -LiteralPath (Join-Path $root '使用说明.txt') -Destination $portableDir -Force
-$zip = Join-Path $root 'dist\JingJieToolbox-Portable-1.0.2.zip'
+$zip = Join-Path $root 'dist\JingJieToolbox-Portable-1.0.3.zip'
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $portableDir '*') -DestinationPath $zip -CompressionLevel Optimal -Force
 

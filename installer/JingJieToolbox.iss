@@ -1,6 +1,6 @@
 ; 净界工具箱 - Inno Setup 安装脚本
 #define MyAppName "净界工具箱"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "JingJie"
 #define MyAppExeName "JingJieToolbox.exe"
 
